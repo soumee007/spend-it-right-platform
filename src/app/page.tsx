@@ -64,9 +64,14 @@ export default function Home() {
             <div><b className="block text-xl text-white">100%</b> transparent trace</div>
           </div>
         </div>
-        <div className="glass relative overflow-hidden rounded-3xl p-7">
-          <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-electric/20 blur-3xl"/>
-          <div className="relative">
+        <div className="glass relative overflow-hidden rounded-3xl">
+          <img
+            src="/influencer-marketing.jpg"
+            alt="Illustration of a team planning influencer marketing campaigns"
+            className="h-full min-h-[430px] w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent"/>
+          <div className="absolute bottom-0 left-0 right-0 p-7">
             <div className="flex items-center justify-between"><span className="text-sm text-slate-400">Current campaign</span><span className="rounded-full bg-mint/10 px-3 py-1 text-xs font-bold text-mint">Demo data</span></div>
             <h2 className="mt-5 text-2xl font-bold">Sunscreen launch</h2>
             <p className="mt-2 text-slate-400">College students · India · Instagram + YouTube</p>
