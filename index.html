@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <title>Spend It Right — EnCode 2027 Challenge Report</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0d1423;
+      --surface-2: #111d31;
+      --line: rgba(151, 172, 211, .16);
+      --text: #f5f7ff;
+      --muted: #9ba8bf;
+      --blue: #45a3ff;
+      --green: #39df91;
+      --pink: #ff69c7;
+      --black: #05070d;
+      --shadow: 0 28px 70px rgba(0,0,0,.42);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(69,163,255,.16), transparent 30%),
+        radial-gradient(circle at 88% 18%, rgba(255,105,199,.11), transparent 26%),
+        radial-gradient(circle at 72% 76%, rgba(57,223,145,.10), transparent 28%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7,11,20,.78); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .scroll-progress {
+      position:absolute; inset:auto 0 0; height:2px; background:rgba(69,163,255,.12);
+    }
+    .scroll-progress span {
+      display:block; width:0; height:100%;
+      background:linear-gradient(90deg,var(--blue),var(--green),var(--pink));
+      box-shadow:0 0 14px var(--blue);
+    }
+    .nav { height: 72px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:-.02em; }
+    .brand-mark {
+      width:38px; height:38px; display:grid; place-items:center;
+      border-radius:12px; background:linear-gradient(135deg,var(--blue),var(--pink));
+      box-shadow:0 10px 30px rgba(69,163,255,.25); transform:rotate(-3deg);
+    }
+    .brand-mark svg { width:22px; height:22px; }
+    .nav-links { display:flex; gap:24px; color:var(--muted); font-size:.88rem; }
+    .nav-links a:hover { color:var(--text); }
+    .nav-actions { display:flex; gap:10px; }
+    .btn {
+      border:1px solid var(--line); color:var(--text); background:rgba(255,255,255,.04);
+      border-radius:12px; padding:10px 14px; cursor:pointer; transition:.2s ease;
+    }
+    .btn:hover { transform:translateY(-2px); border-color:rgba(69,163,255,.55); }
+    .btn-primary {
+      border:0; background:linear-gradient(135deg,var(--blue),#6f83ff);
+      box-shadow:0 12px 30px rgba(69,163,255,.22);
+    }
+    .hero { min-height:680px; display:grid; grid-template-columns:1.08fr .92fr; align-items:center; gap:70px; padding:92px 0 70px; }
+    .eyebrow { color:var(--green); font-size:.78rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { font-size:clamp(3.2rem,7vw,6.2rem); line-height:.96; letter-spacing:-.075em; margin:22px 0; max-width:780px; }
+    .gradient-text { background:linear-gradient(90deg,var(--blue),#91a6ff 42%,var(--pink)); -webkit-background-clip:text; color:transparent; }
+    .hero-copy { color:var(--muted); max-width:620px; font-size:1.08rem; }
+    .hero-actions { display:flex; gap:12px; margin-top:30px; flex-wrap:wrap; }
+    .hero-meta { display:flex; gap:24px; margin-top:40px; color:var(--muted); font-size:.82rem; }
+    .hero-meta strong { display:block; color:var(--text); font-size:1.05rem; }
+    .report-strip {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+      border:1px solid var(--line); border-radius:18px; overflow:hidden;
+      background:var(--line); margin:0 0 18px;
+    }
+    .report-stat { padding:18px 20px; background:rgba(13,20,35,.86); }
+    .report-stat b { display:block; color:var(--text); font-size:.95rem; }
+    .report-stat span { color:var(--muted); font-size:.78rem; }
+    .orb-stage {
+      position:relative; height:430px; perspective:900px;
+      display:grid; place-items:center;
+    }
+    .orb {
+      position:absolute; width:310px; height:310px; border-radius:50%;
+      background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.28), transparent 12%), linear-gradient(145deg,#142b48,#080c16 62%);
+      box-shadow:inset -22px -25px 55px #03050a, 0 40px 90px rgba(69,163,255,.22);
+      transform:rotateX(9deg) rotateY(-15deg); animation:float 5s ease-in-out infinite;
+    }
+    .orb::after {
+      content:""; position:absolute; inset:22px; border:1px solid rgba(69,163,255,.45);
+      border-radius:50%; box-shadow:0 0 35px rgba(69,163,255,.24), inset 0 0 30px rgba(255,105,199,.12);
+    }
+    .orbit { position:absolute; width:390px; height:170px; border:1px solid rgba(69,163,255,.35); border-radius:50%; transform:rotate(-18deg); }
+    .orbit.two { width:430px; height:210px; border-color:rgba(255,105,199,.28); transform:rotate(25deg); }
+    .float-card {
+      position:absolute; padding:13px 16px; border:1px solid rgba(255,255,255,.12);
+      background:rgba(13,20,35,.82); backdrop-filter:blur(12px); border-radius:14px;
+      box-shadow:var(--shadow); font-size:.78rem;
+    }
+    .float-card b { display:block; font-size:1.08rem; }
+    .float-card.one { top:52px; right:2px; }
+    .float-card.two { bottom:42px; left:-5px; }
+    .float-card.three { top:160px; left:-35px; color:var(--pink); }
+    @keyframes float { 50% { transform:translateY(-14px) rotateX(9deg) rotateY(-15deg); } }
+    section { padding:86px 0; scroll-margin-top:80px; }
+    .section-head { display:flex; justify-content:space-between; align-items:flex-end; gap:30px; margin-bottom:34px; }
+    .section-head h2 { margin:8px 0 0; font-size:clamp(2rem,4vw,3.3rem); line-height:1.05; letter-spacing:-.05em; }
+    .section-head p { color:var(--muted); max-width:520px; margin:0; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+    .card {
+      position:relative; overflow:hidden; border:1px solid var(--line); border-radius:22px;
+      background:linear-gradient(145deg,rgba(17,29,49,.88),rgba(9,14,24,.92)); padding:26px;
+      box-shadow:0 20px 55px rgba(0,0,0,.18); transition:.25s ease;
+    }
+    .card:hover { transform:translateY(-7px); border-color:rgba(69,163,255,.35); }
+    .card::before { content:""; position:absolute; width:160px; height:160px; right:-80px; top:-80px; border-radius:50%; background:var(--glow,var(--blue)); filter:blur(55px); opacity:.16; }
+    .icon {
+      width:46px; height:46px; display:grid; place-items:center; border-radius:14px;
+      background:rgba(69,163,255,.12); color:var(--blue); margin-bottom:22px;
+    }
+    .icon svg { width:24px; height:24px; }
+    .card h3 { margin:0 0 10px; font-size:1.2rem; }
+    .card p { color:var(--muted); margin:0; font-size:.92rem; }
+    .tag { display:inline-flex; margin-top:18px; padding:6px 9px; border-radius:999px; background:rgba(57,223,145,.1); color:var(--green); font-size:.72rem; font-weight:700; }
+    .pipeline { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    .step { padding:22px; border:1px solid var(--line); border-radius:18px; background:rgba(13,20,35,.72); }
+    .step-num { color:var(--blue); font-weight:900; font-size:.75rem; letter-spacing:.12em; }
+    .step h3 { margin:10px 0 8px; }
+    .step p { color:var(--muted); margin:0; font-size:.86rem; }
+    .score { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center; }
+    .formula {
+      padding:28px; border:1px solid rgba(69,163,255,.28); border-radius:22px;
+      background:linear-gradient(135deg,rgba(69,163,255,.13),rgba(255,105,199,.07));
+      font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.15rem;
+    }
+    .formula span { color:var(--pink); }
+    .range-row { display:grid; grid-template-columns:150px 1fr 42px; gap:12px; align-items:center; margin:15px 0; color:var(--muted); font-size:.86rem; }
+    input[type=range] { accent-color:var(--blue); width:100%; }
+    .institution { display:flex; gap:18px; align-items:flex-start; }
+    .institution .monogram {
+      flex:0 0 58px; height:58px; display:grid; place-items:center; border-radius:16px;
+      background:linear-gradient(135deg,var(--blue),var(--pink)); font-weight:900;
+    }
+    .institution h3 { margin:2px 0 5px; }
+    .institution p { margin-bottom:12px; }
+    .source-link { color:var(--blue); font-size:.82rem; font-weight:700; }
+    .notice {
+      border:1px solid rgba(255,105,199,.25); background:rgba(255,105,199,.06);
+      border-radius:18px; padding:18px 20px; color:#dfb9d3; font-size:.88rem;
+    }
+    body.light {
+      --bg:#f4f7fc; --surface:#fff; --surface-2:#eef4fb;
+      --line:rgba(33,54,84,.16); --text:#07101f; --muted:#526176;
+      background:#f4f7fc;
+    }
+    body.light .topbar { background:rgba(244,247,252,.86); }
+    body.light .card, body.light .step, body.light .report-stat {
+      background:rgba(255,255,255,.92);
+    }
+    body.light .btn { background:#fff; }
+    body.light .btn-primary { background:linear-gradient(135deg,var(--blue),#6f83ff); color:#fff; }
+    body.light .notice { color:#7a315f; }
+    body.light .float-card { background:rgba(255,255,255,.88); color:#07101f; }
+    .nav-links a.active { color:var(--text); }
+    .timeline { border-left:1px solid var(--line); margin-left:10px; padding-left:26px; }
+    .timeline-item { position:relative; padding:0 0 28px; }
+    .timeline-item::before { content:""; position:absolute; left:-32px; top:7px; width:11px; height:11px; border-radius:50%; background:var(--blue); box-shadow:0 0 18px var(--blue); }
+    .timeline-item h3 { margin:0 0 5px; }
+    .timeline-item p { color:var(--muted); margin:0; }
+    footer { border-top:1px solid var(--line); padding:34px 0 50px; color:var(--muted); }
+    .footer-row { display:flex; justify-content:space-between; gap:20px; }
+    .modal {
+      display:none; position:fixed; inset:0; z-index:100; padding:20px;
+      place-items:center; background:rgba(2,4,9,.82); backdrop-filter:blur(10px);
+    }
+    .modal.open { display:grid; }
+    .modal-panel { width:min(720px,100%); max-height:86vh; overflow:auto; background:#0d1423; border:1px solid var(--line); border-radius:24px; padding:28px; box-shadow:var(--shadow); }
+    .modal-panel h2 { margin-top:0; }
+    .modal-close { float:right; }
+    @media (max-width:900px) {
+      .nav-links { display:none; }
+      .hero { grid-template-columns:1fr; padding-top:70px; }
+      .orb-stage { height:360px; }
+      .grid-3, .pipeline { grid-template-columns:1fr 1fr; }
+      .score { grid-template-columns:1fr; }
+    }
+    @media (max-width:620px) {
+      .shell { width:min(100% - 26px,1180px); }
+      .nav-actions .btn:first-child { display:none; }
+      h1 { font-size:3.35rem; }
+      .hero-meta { gap:14px; }
+      .grid-3, .grid-2, .pipeline { grid-template-columns:1fr; }
+      .report-strip { grid-template-columns:1fr 1fr; }
+      .orb-stage { transform:scale(.82); margin:-20px; }
+      .report-strip { grid-template-columns:1fr; }
+      .section-head { display:block; }
+      .section-head p { margin-top:14px; }
+      .footer-row { flex-direction:column; }
+    }
+    @media print {
+      .topbar, .hero-actions, .orb-stage, .nav-actions { display:none !important; }
+      body { background:#fff; color:#111; }
+      .card, .step, .notice, .formula { background:#fff; border-color:#bbb; box-shadow:none; }
+      section { padding:28px 0; break-inside:avoid; }
+      .hero { min-height:auto; padding:20px 0; display:block; }
+      h1, h2, h3 { color:#111; }
+      p, .hero-copy, .card p, .step p { color:#333; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav">
+      <a class="brand" href="#top" aria-label="Spend It Right home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6l8-3 8 3v12l-8 3-8-3Z"/><path d="m4 6 8 3 8-3M12 9v12"/></svg>
+        </span>
+        <span>Spend It Right</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#vision">Vision</a><a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#research">Research</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn" id="themeBtn" type="button">Light</button>
+        <button class="btn btn-primary" id="printBtn" type="button">Print report</button>
+      </div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
+  </header>
+
+  <main id="top">
+    <div class="shell hero">
+      <div>
+        <div class="eyebrow">EnCode 2027 · Official problem statement analysis</div>
+        <h1>Every rupee.<br><span class="gradient-text">Smarter decisions.</span></h1>
+        <p class="hero-copy">A manager should state a campaign goal and budget, then receive one explainable plan that predicts creator performance, shows uncertainty and adapts when challenged.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#features">Explore the concept</a>
+          <button class="btn" id="briefBtn" type="button">Open development brief</button>
+        </div>
+        <div class="hero-meta">
+          <div><strong>3 AI agents</strong>One orchestrated plan</div>
+          <div><strong>Later-post test</strong>Older training, newer testing</div>
+          <div><strong>Human-led</strong>Challenge and recalculate</div>
+        </div>
+      </div>
+      <div class="orb-stage" aria-hidden="true">
+        <div class="orbit"></div><div class="orbit two"></div><div class="orb"></div>
+        <div class="float-card one"><b>₹10L</b>campaign budget</div>
+        <div class="float-card two"><b>Trend +</b>freshness signal</div>
+        <div class="float-card three">AI · ML · OPT</div>
+      </div>
+    </div>
+
+    <div class="shell report-strip" aria-label="Report at a glance">
+      <div class="report-stat"><b>Concept report</b><span>Product direction</span></div>
+      <div class="report-stat"><b>3 specialist agents</b><span>One orchestrated plan</span></div>
+      <div class="report-stat"><b>Evidence first</b><span>Reasons and uncertainty</span></div>
+      <div class="report-stat"><b>Human controlled</b><span>Challenge and recalculate</span></div>
+    </div>
+
+    <section id="vision">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">01 · Product vision</div><h2>From a brief to a defensible plan.</h2></div>
+          <p>Brands describe a campaign in natural language. The platform structures the brief, evaluates creators, predicts outcomes, checks evidence and explains the recommended spend.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card" style="--glow:#45a3ff">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg></div>
+            <h3>Understand the objective</h3><p>Extract audience, geography, category, budget and success priorities from a natural-language campaign brief.</p><span class="tag">Structured brief</span>
+          </article>
+          <article class="card" style="--glow:#39df91">
+            <div class="icon" style="color:var(--green);background:rgba(57,223,145,.11)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></svg></div>
+            <h3>Evaluate with evidence</h3><p>Combine trend relevance, future performance estimates and metric consistency checks without turning warnings into accusations.</p><span class="tag">Explainable evidence</span>
+          </article>
+          <article class="card" style="--glow:#ff69c7">
+            <div class="icon" style="color:var(--pink);background:rgba(255,105,199,.11)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></div>
+            <h3>Optimize within constraints</h3><p>Select creators and allocate spend under budget, exclusion and minimum/maximum limits, while preserving remaining-budget visibility.</p><span class="tag">Constrained optimization</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="criteria">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">Official judging criteria</div><h2>Build a decision, not a dashboard.</h2></div>
+          <p>The statement is weighted 40% AI-native experience, 40% prediction and reasoning, and 20% technical execution.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card" style="--glow:#45a3ff"><h3>40% · Experience</h3><p>Understand the goal without settings, make the decision easier, and adapt when the manager disagrees.</p></article>
+          <article class="card" style="--glow:#39df91"><h3>40% · Prediction</h3><p>Use a trained model tested on later posts, show how each agent shapes the plan, and be honest about uncertainty.</p></article>
+          <article class="card" style="--glow:#ff69c7"><h3>20% · Execution</h3><p>Use only tools that earn their place, keep the prototype stable and make results reproducible.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">02 · New experience</div><h2>One interface. Three specialist lenses.</h2></div>
+          <p>The proposed experience replaces disconnected reports with a unified decision surface and keeps uncertainty visible.</p>
+        </div>
+        <div class="pipeline">
+          <article class="step"><div class="step-num">01 / TREND</div><h3>Trend Scout</h3><p>Find growing topics, forecast interest and show freshness and uncertainty.</p></article>
+          <article class="step"><div class="step-num">02 / CREATOR</div><h3>Influencer Intel</h3><p>Estimate future views using leakage-safe, chronologically validated ML.</p></article>
+          <article class="step"><div class="step-num">03 / AUDIT</div><h3>Campaign Auditor</h3><p>Check unusual patterns and suitability with evidence-based human review.</p></article>
+          <article class="step"><div class="step-num">04 / DECIDE</div><h3>Orchestrator</h3><p>Resolve conflicts and produce one explained, adjustable campaign plan.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">03 · Architecture</div><h2>Separation creates trust.</h2></div>
+          <p>The proposed system separates language understanding, numerical prediction and optimization so each responsibility remains inspectable.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <h3>AI orchestration</h3>
+            <p>Natural-language understanding, clarification and explanations. Numerical outputs remain owned by trained ML and optimization components.</p>
+            <div class="timeline" style="margin-top:24px">
+              <div class="timeline-item"><h3>Brief → specification</h3><p>Convert intent into a typed campaign schema.</p></div>
+              <div class="timeline-item"><h3>Agents → evidence</h3><p>Run specialist analyses against the same campaign context.</p></div>
+              <div class="timeline-item"><h3>Decision → explanation</h3><p>Combine, challenge and explain the final recommendation.</p></div>
+            </div>
+          </article>
+          <article class="card">
+            <h3>Scoring framework</h3>
+            <p>Starting assumptions only—not scientifically established facts.</p>
+            <div class="formula" style="margin-top:22px">Sᵢ = <span>.30V</span> + .25E + .20R + .15T + .10Q</div>
+            <div class="range-row"><span>Predicted reach</span><input type="range" value="30" min="0" max="100" data-weight="30"><b>30%</b></div>
+            <div class="range-row"><span>Engagement</span><input type="range" value="25" min="0" max="100" data-weight="25"><b>25%</b></div>
+            <div class="range-row"><span>Brand relevance</span><input type="range" value="20" min="0" max="100" data-weight="20"><b>20%</b></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="implementation-status">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">Implementation status</div><h2>Built MVP vs. planned capabilities.</h2></div>
+          <p>This table separates working functionality from specifications that still require real data, model training or external integration.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="eyebrow">Available now</div>
+            <h3>Report and MVP experience</h3>
+            <p>Responsive report, campaign brief UI, demo creator profiles, transparent deterministic scoring and budget allocation.</p>
+            <span class="tag">Working prototype</span>
+          </article>
+          <article class="card" style="--glow:#39df91">
+            <div class="eyebrow" style="color:var(--green)">Not yet trained</div>
+            <h3>Prediction models</h3>
+            <p>No real dataset or trained ML model is claimed. Future views, confidence intervals and model accuracy require validated training.</p>
+            <span class="tag">Planned</span>
+          </article>
+          <article class="card" style="--glow:#ff69c7">
+            <div class="eyebrow" style="color:var(--pink)">External integration pending</div>
+            <h3>Live platform services</h3>
+            <p>No live social API, production database or autonomous-agent integration is claimed by this report.</p>
+            <span class="tag">Not connected</span>
+          </article>
+        </div>
+        <div class="notice" style="margin-top:18px"><strong>Evidence policy:</strong> Demo values are explicitly labelled. No prediction accuracy, fraud probability or trained-model result is claimed.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row">
+      <div><strong>Spend It Right</strong><br>Concept report developed by Soumee Maity</div>
+      <div>Every Rupee. Smarter Decisions. · EnCode 2027</div>
+    </div>
+  </footer>
+
+  <div class="modal" id="briefModal" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+    <div class="modal-panel">
+      <button class="btn modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      <div class="eyebrow">Master development brief</div>
+      <h2 id="briefTitle">What this report asks for</h2>
+      <p>The product brief specifies a full-stack, AI-native creator campaign platform with trend forecasting, trained creator-performance prediction, anomaly/human-review auditing and constrained budget optimization.</p>
+      <p>It also requires genuine datasets, chronological validation, model versioning, explainable recommendations and reproducible backend/frontend setup. These are development requirements, not completed features.</p>
+      <h3>Next build phases</h3>
+      <p>1. Define schemas and sample data.<br>2. Build the responsive frontend.<br>3. Implement APIs and orchestration.<br>4. Train and evaluate models.<br>5. Integrate optimization and test end-to-end.</p>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('briefModal');
+    document.getElementById('briefBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('themeBtn').addEventListener('click', function () {
+      const light = document.body.classList.toggle('light');
+      this.textContent = light ? 'Dark' : 'Light';
+      localStorage.setItem('report-theme', light ? 'light' : 'dark');
+    });
+    if (localStorage.getItem('report-theme') === 'light') {
+      document.body.classList.add('light');
+      document.getElementById('themeBtn').textContent = 'Dark';
+    }
+    const progressBar = document.getElementById('progressBar');
+    const updateProgress = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (total > 0 ? window.scrollY / total * 100 : 0) + '%';
+    };
+    window.addEventListener('scroll', updateProgress, { passive:true });
+    updateProgress();
+    const navLinks = [...document.querySelectorAll('.nav-links a')];
+    const observedSections = [...document.querySelectorAll('main section[id]')];
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(link => link.classList.toggle('active', link.hash === '#' + entry.target.id));
+      });
+    }, { rootMargin:'-35% 0px -55% 0px' });
+    observedSections.forEach(section => observer.observe(section));
+    document.querySelectorAll('input[type=range]').forEach(input => {
+      input.addEventListener('input', () => input.nextElementSibling.textContent = input.value + '%');
+    });
+  </script>
+</body>
+</html>
